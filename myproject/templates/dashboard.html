@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 flex flex-col">
+  <!-- Navbar"text-lg font-semibold text-yellow-600 mb-2" -->
+  <header class="flex justify-between items-center px-8 py-4 bg-white bg-opacity-10 backdrop-blur-md text-white shadow-lg">
+    <h2 class="text-2xl font-bold tracking-wide">Intelligent Quiz Management System</h2>
+
+    <div class="flex items-center space-x-4">
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit"
+                class="bg-white text-indigo-600 font-semibold px-4 py-2 rounded-full hover:bg-indigo-100 transition duration-200">
+          Logout
+        </button>
+      </form>
+
+      <div class="relative">
+        <img src="{% if user.profile.avatar %}{{ user.profile.avatar.url }}{% else %}{% static 'images/default-avatar.png' %}{% endif %}"
+             alt="User Avatar"
+             class="w-12 h-12 rounded-full border-2 border-white cursor-pointer hover:scale-105 transform transition duration-300"
+             id="avatarBtn">
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-grow flex justify-center items-center px-6 py-10">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-5xl p-10">
+      <div class="text-center mb-10">
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">Welcome, {{ user.username }}</h1>
+        <p class="text-gray-600"> Welcome to Quiz Hub — where every attempt brings you closer to mastery.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <a href="{% url 'profile_summary' %}">
+          <div class="bg-gray-50 rounded-2xl shadow-md p-6 hover:shadow-lg hover:-translate-y-1 transition duration-300">
+          <h2 class="text-lg font-semibold text-indigo-600 mb-2">Profile Summary</h2>
+          <p class="text-gray-600 text-sm">View and update your personal information easily.</p>
+        </div>
+        </a>
+
+        <a href="{% url 'quiz_home' %}"
+          class="bg-gray-50 rounded-2xl shadow-md p-6 hover:shadow-lg hover:-translate-y-1 transition duration-300">
+          <h2 class="text-lg font-semibold text-indigo-600 mb-2">Quizzes</h2>
+          <p class="text-gray-600 text-sm">“Challenge your mind — conquer the quiz!”.</p>
+        </a>
+        <a href="{% url 'quiz_history' %}"
+           class="bg-gray-50 rounded-2xl shadow-md p-6 hover:shadow-lg hover:-translate-y-1 transition duration-300">
+          <h2 class="text-lg font-semibold text-indigo-600 mb-2">History</h2>
+          <p class="text-gray-600 text-sm">“Let’s see what's your previous Quizzes got!”</p>
+        </a>
+        <a 
+          class="bg-gray-50 rounded-2xl shadow-md p-6 hover:shadow-lg hover:-translate-y-1 transition duration-300 {% if user.streak and user.streak.current_streak > 0 %}border-2 border-yellow-400 slow-pulse{% endif %}">
+          <h2 class="text-lg font-semibold text-indigo-600 mb-2"> Streak</h2>
+          <p class="text-gray-600 text-sm">
+            {% if user.streak %}
+              You’re on a <span class="text-yellow-600 font-bold">{{ user.streak.current_streak }}</span>-day streak!
+            {% else %}
+              Start your streak by attempting a quiz today.
+            {% endif %}
+          </p>
+        </a>
+        <a href="{% url 'leaderboard' %}"
+          class="bg-gray-50 rounded-2xl shadow-md p-6 hover:shadow-lg hover:-translate-y-1 transition duration-300">
+          <h2 class="text-lg font-semibold text-indigo-600 mb-2"> Leaderboard</h2>
+          <p class="text-gray-600 text-sm">
+            See how you rank among other quiz takers!
+          </p>
+        </a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Profile Modal -->
+<div id="profileModal"
+     class="hidden fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 transition-opacity duration-300">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 relative animate-fadeIn">
+    <span id="closeModal" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800 cursor-pointer text-2xl">&times;</span>
+    <h3 class="text-xl font-semibold mb-6 text-center text-indigo-600">Update Profile</h3>
+
+    <form method="post" enctype="multipart/form-data" action="{% url 'update_profile' %}" class="space-y-5">
+      {% csrf_token %}
+      <div>
+        <label class="block text-gray-600 mb-1">Profile Picture</label>
+        <input type="file" name="avatar" id="avatar" accept="image/*"
+               class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+      </div>
+
+      <div>
+        <label class="block text-gray-600 mb-1">Bio</label>
+        <textarea name="bio" id="bio"
+                  class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                  rows="3">{{ user.profile.bio }}</textarea>
+      </div>
+
+      <div>
+        <label class="block text-gray-600 mb-1">Location</label>
+        <input type="text" name="location" id="location"
+               value="{{ user.profile.location }}"
+               class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+      </div>
+
+      <div>
+        <label class="block text-gray-600 mb-1">Birthday</label>
+        <input type="date" name="birthday" id="birthday"
+               value="{{ user.profile.birthday|date:'Y-m-d' }}"
+               class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+      </div>
+
+      <div>
+        <label class="block text-gray-600 mb-1">Gender</label>
+        <select name="gender" id="gender"
+                class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+          <option value="">Select</option>
+          <option value="Male" {% if user.profile.gender == 'Male' %}selected{% endif %}>Male</option>
+          <option value="Female" {% if user.profile.gender == 'Female' %}selected{% endif %}>Female</option>
+          <option value="Other" {% if user.profile.gender == 'Other' %}selected{% endif %}>Other</option>
+        </select>
+      </div>
+
+      <div class="text-center">
+        <button type="submit"
+                class="bg-indigo-600 text-white px-6 py-2 rounded-full font-semibold hover:bg-indigo-700 transition duration-300">
+          Save Changes
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const modal = document.getElementById("profileModal");
+  const openBtn = document.getElementById("avatarBtn");
+  const closeBtn = document.getElementById("closeModal");
+
+  openBtn.addEventListener("click", () => modal.classList.remove("hidden"));
+  closeBtn.addEventListener("click", () => modal.classList.add("hidden"));
+  window.addEventListener("click", (e) => {
+    if (e.target === modal) modal.classList.add("hidden");
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Start Quiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body class="bg-gradient-to-r from-blue-50 to-purple-100 min-h-screen flex items-center justify-center">
+
+  <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl p-8 w-full max-w-lg">
+    <h2 class="text-2xl font-bold mb-6 text-gray-800 dark:text-gray-200">📝 Start a Quiz</h2>
+
+    <form method="POST" action="{% url 'start_quiz' %}">
+      {% csrf_token %}
+      
+      <!-- Category -->
+      <label class="block mb-2 text-gray-700 dark:text-gray-300">Category:</label>
+      <select name="category" id="category" required class="w-full p-2 mb-4 border rounded dark:bg-gray-800 dark:text-gray-200">
+        <option value="">Select Category</option>
+        {% for cat in categories %}
+          <option value="{{ cat.name }}">{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+
+      <!-- Subcategory -->
+      <label class="block mb-2 text-gray-700 dark:text-gray-300">Subcategory:</label>
+      <select name="subcategory" id="subcategory" required class="w-full p-2 mb-4 border rounded dark:bg-gray-800 dark:text-gray-200">
+        <option value="">Select Subcategory</option>
+      </select>
+
+      <!-- Difficulty -->
+      <label class="block mb-2 text-gray-700 dark:text-gray-300">Difficulty:</label>
+      <select name="difficulty" required class="w-full p-2 mb-6 border rounded dark:bg-gray-800 dark:text-gray-200">
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+
+      <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-xl shadow hover:bg-blue-700">Start Quiz</button>
+    </form>
+  </div>
+
+  <script>
+    $('#category').change(function() {
+      const category = $(this).val();
+      $('#subcategory').html('<option value="">Loading...</option>');
+
+      $.get("{% url 'get_subcategories' %}", { category: category }, function(data) {
+        let options = '<option value="">Select Subcategory</option>';
+        data.subcategories.forEach(sub => {
+          options += `<option value="${sub}">${sub}</option>`;
+        });
+        $('#subcategory').html(options);
+      });
+    });
+  </script>
+</body>
+</html>

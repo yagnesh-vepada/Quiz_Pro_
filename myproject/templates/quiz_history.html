@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz History</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-r from-indigo-50 to-purple-100 dark:bg-gray-900 min-h-screen flex flex-col items-center py-10">
+
+  <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 w-full max-w-5xl">
+    <h2 class="text-3xl font-bold text-center text-gray-800 dark:text-gray-200 mb-8">
+       Your Quiz History
+    </h2>
+
+    {% if quiz_data %}
+      {% for quiz in quiz_data %}
+        <div class="border border-gray-300 dark:border-gray-700 rounded-2xl mb-10 p-6 bg-gray-50 dark:bg-gray-900 shadow-md">
+          <h3 class="text-xl font-bold text-indigo-700 dark:text-indigo-400 mb-2">
+            {{ quiz.quiz_title }}
+          </h3>
+          <a href="{% url 'retake_quiz' quiz.quiz_id %}"
+            class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-indigo-700 hover:to-purple-700 text-white px-4 py-2 rounded-xl shadow transition-all text-sm font-medium">
+            Retake Quiz
+          </a>
+
+          <p class="text-gray-600 dark:text-indigo-300 mb-4">
+            Score: <span class="font-semibold">{{ quiz.score }}/{{ quiz.total }}</span> |
+            Attempted at: {{ quiz.attempted_at|date:"M d, Y H:i" }}
+          </p>
+          
+          {% for ans in quiz.answers %}
+            <div class="mb-6 p-4 rounded-lg 
+              {% if ans.is_correct %}
+                bg-green-50 border-l-4 border-green-500
+
+              {% elif not ans.selected_answer %}
+                bg-yellow-50 border-l-4 border-yellow-500
+              {% else %}
+                bg-red-50 border-l-4 border-red-500
+              {% endif %}
+              ">
+              <p class="font-semibold text-black mb-1">
+                Q{{ forloop.counter }}. {{ ans.question_text }}
+              </p>
+              <ul class="font-semibold text-black mb-2">
+                <li>A. {{ ans.options.A }}</li>
+                <li>B. {{ ans.options.B }}</li>
+                <li>C. {{ ans.options.C }}</li>
+                <li>D. {{ ans.options.D }}</li>
+              </ul>
+              <p class="mt-2 {% if ans.is_correct %}text-green-700{% else %}text-red-700{% endif %}">
+                Your Answer: <strong>{{ ans.selected_text }}</strong>
+              </p>
+              <p class="text-blue-700">
+                Correct Answer: <strong>{{ ans.correct_text }}</strong>
+              </p>
+              <p class="text-gray-600 dark:text-gray-600 mt-1">
+                Explanation: {{ ans.explanation }}
+              </p>
+            </div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="text-center text-gray-700 dark:text-gray-300">
+        You haven’t attempted any quizzes yet.
+      </p>
+    {% endif %}
+
+    <div class="mt-8 flex justify-center space-x-4">
+      <a href="{% url 'dashboard' %}" 
+         class="bg-gray-600 text-white px-6 py-2 rounded-xl shadow hover:bg-gray-700">
+         Back to Dashboard
+      </a>
+      <a href="{% url 'quiz_home' %}" 
+         class="bg-blue-600 text-white px-6 py-2 rounded-xl shadow hover:bg-blue-700">
+         Take New Quiz
+      </a>
+    </div>
+  </div>
+
+</body>
+</html>

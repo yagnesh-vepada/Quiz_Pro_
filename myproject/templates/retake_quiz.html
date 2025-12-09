@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ quiz.title }} - Retake Quiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes fadeIn { 
+      0% { opacity:0; transform:translateY(10px);}  
+      100% { opacity:1; transform:translateY(0);} 
+    }
+    .fadeIn { animation: fadeIn 0.5s ease-out; }
+    .hidden { display: none; }
+  </style>
+</head>
+
+<body class="bg-gradient-to-r from-blue-50 to-purple-100 dark:bg-gray-900 min-h-screen flex items-center justify-center font-sans">
+
+  <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 w-full max-w-2xl fadeIn">
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-3xl font-extrabold text-gray-900 dark:text-gray-100">
+        🔁 Retaking: {{ quiz.title }}
+      </h2>
+      <p id="timer" class="text-lg font-semibold text-red-600 dark:text-red-400">⏱ 20s</p>
+    </div>
+
+    <!-- Progress -->
+    <div class="mb-6">
+      <p id="progressText" class="text-gray-800 dark:text-gray-300 font-medium mb-2">
+        Question 1 of {{ questions.count }}
+      </p>
+      <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+        <div id="progressBar" class="bg-blue-600 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Quiz Form -->
+    <form id="quizForm" method="POST" action="{% url 'submit_quiz' %}">
+      {% csrf_token %}
+      <input type="hidden" name="quiz_id" value="{{ quiz.id }}">
+
+      {% for q in questions %}
+      <div class="question-div {% if not forloop.first %}hidden{% endif %}" id="q{{ forloop.counter0 }}">
+        <p class="text-xl font-semibold mb-6 text-gray-900 dark:text-gray-100">
+          Q{{ forloop.counter }}. {{ q.text }}
+        </p>
+        <label class="block p-4 border rounded-lg cursor-pointer mb-3 hover:bg-blue-50 dark:hover:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+          <input type="radio" name="q{{ forloop.counter0 }}" value="A" class="mr-2"> A. {{ q.option_a }}
+        </label>
+        <label class="block p-4 border rounded-lg cursor-pointer mb-3 hover:bg-blue-50 dark:hover:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+          <input type="radio" name="q{{ forloop.counter0 }}" value="B" class="mr-2"> B. {{ q.option_b }}
+        </label>
+        <label class="block p-4 border rounded-lg cursor-pointer mb-3 hover:bg-blue-50 dark:hover:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+          <input type="radio" name="q{{ forloop.counter0 }}" value="C" class="mr-2"> C. {{ q.option_c }}
+        </label>
+        <label class="block p-4 border rounded-lg cursor-pointer mb-3 hover:bg-blue-50 dark:hover:bg-gray-700 dark:border-gray-600 dark:text-gray-200">
+          <input type="radio" name="q{{ forloop.counter0 }}" value="D" class="mr-2"> D. {{ q.option_d }}
+        </label>
+      </div>
+      {% endfor %}
+
+      <button id="submitBtn" type="submit" class="hidden bg-green-600 text-white px-6 py-3 rounded-xl shadow hover:bg-green-700 mt-4 w-full font-semibold">
+        ✅ Submit Quiz
+      </button>
+    </form>
+
+    <!-- Next Button -->
+    <div class="flex justify-end mt-6">
+      <button id="nextBtn" type="button" class="bg-blue-600 text-white px-6 py-3 rounded-xl shadow hover:bg-blue-700 font-semibold">
+        Next ➡️
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let current = 0;
+    const total = {{ questions.count }};
+    const progressText = document.getElementById("progressText");
+    const progressBar = document.getElementById("progressBar");
+    const submitBtn = document.getElementById("submitBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const questions = document.querySelectorAll(".question-div");
+    const timerDisplay = document.getElementById("timer");
+
+    let timeLeft = 20;
+    let timer = null;
+
+    function updateProgress() {
+      progressText.textContent = `Question ${current + 1} of ${total}`;
+      progressBar.style.width = ((current + 1) / total * 100) + "%";
+    }
+
+    function startTimer() {
+      clearInterval(timer);
+      timeLeft = 20;
+      timerDisplay.textContent = `⏱ ${timeLeft}s`;
+      timer = setInterval(() => {
+        timeLeft--;
+        timerDisplay.textContent = `⏱ ${timeLeft}s`;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          nextQuestion();
+        }
+      }, 1000);
+    }
+
+    function nextQuestion() {
+      if (current < total - 1) {
+        questions[current].classList.add("hidden");
+        current++;
+        questions[current].classList.remove("hidden");
+        updateProgress();
+        startTimer();
+        if (current === total - 1) {
+          nextBtn.classList.add("hidden");
+          submitBtn.classList.remove("hidden");
+        }
+      }
+    }
+
+    nextBtn.addEventListener("click", () => {
+      clearInterval(timer);
+      nextQuestion();
+    });
+
+    // Initialize
+    updateProgress();
+    startTimer();
+  </script>
+
+</body>
+</html>

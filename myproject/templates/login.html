@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="login-container">
+  <h2>Login</h2>
+  <!-- Messages block -->
+  {% if messages %}
+    {% for message in messages %}
+      <p style="color:red;">{{ message }}</p>
+    {% endfor %}
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <div class="input-box">
+      <label for="username">Username</label>
+      <input type="text" name="username" id="username" required>
+    </div>
+    <div class="input-box">
+      <label for="password">Password</label>
+      <input type="password" name="password" id="password" required>
+    </div>
+    <button type="submit" class="btn">Login</button>
+    <div class="extra-links">
+      <a href="#">Forgot Password?</a> | 
+      <a href="{% url 'signup' %}">Sign Up</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+{% block title %}Leaderboard{% endblock %}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: #fff;
+    }
+
+    select option {
+    background-color: #3b3b98; /* or try #5b2c98 for lighter purple */
+    color: #fff;               /* ensures text is visible */
+    }
+
+
+    .leaderboard-container {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 30px;
+      width: 90%;
+      max-width: 700px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 25px;
+      font-size: 2rem;
+    }
+
+    form {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    select {
+      padding: 10px 15px;
+      border-radius: 10px;
+      border: none;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+      transition: background 0.3s;
+    }
+
+    select:hover, select:focus {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      text-align: center;
+      padding: 12px 15px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.2);
+      font-weight: 600;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transition: 0.3s ease;
+    }
+
+    .gold td:first-child {
+      color: gold;
+      font-weight: bold;
+    }
+
+    .silver td:first-child {
+      color: silver;
+      font-weight: bold;
+    }
+
+    .bronze td:first-child {
+      color: #cd7f32;
+      font-weight: bold;
+    }
+
+    .empty {
+      margin-top: 20px;
+      font-size: 1rem;
+      color: #eee;
+    }
+
+    .back-btn {
+      display: inline-block;
+      margin-top: 25px;
+      background: gold;
+      color: #222;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    .back-btn:hover {
+      background: #f7d100;
+      transform: scale(1.05);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 500px) {
+      h1 {
+        font-size: 1.5rem;
+      }
+      th, td {
+        font-size: 0.9rem;
+        padding: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="leaderboard-container">
+    <h1>🏆 Leaderboard</h1>
+
+    <!-- Category Filters -->
+    <form method="GET">
+      <select name="category" onchange="this.form.submit()">
+        <option value="">Select Category</option>
+        {% for c in categories %}
+          <option value="{{ c }}" {% if selected_category == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+
+      <select name="subcategory" onchange="this.form.submit()">
+        <option value="">Select Subcategory</option>
+        {% for sc in subcategories %}
+          <option value="{{ sc }}" {% if selected_subcategory == sc %}selected{% endif %}>{{ sc }}</option>
+        {% endfor %}
+      </select>
+    </form>
+
+    {% if leaderboard_data %}
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>User</th>
+            <th>Quiz</th>
+            <th>Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for attempt in leaderboard_data %}
+            <tr class="{% if forloop.counter == 1 %}gold{% elif forloop.counter == 2 %}silver{% elif forloop.counter == 3 %}bronze{% endif %}">
+              <td>{{ forloop.counter }}</td>
+              <td>
+                {% if attempt.user == request.user %}
+                  👑 {{ attempt.user.username }} (You)
+                {% else %}
+                  {{ attempt.user.username }}
+                {% endif %}
+              </td>
+              <td>{{ attempt.quiz.title }}</td>
+              <td>{{ attempt.score }}/{{ attempt.quiz.questions.count }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="empty">No scores yet for this selection <br>Try attempting a quiz and come back later!</p>
+    {% endif %}
+
+    <a href="{% url 'dashboard' %}" class="back-btn">← Back to Dashboard</a>
+  </div>
+</body>
+</html>
+{% endblock %}
